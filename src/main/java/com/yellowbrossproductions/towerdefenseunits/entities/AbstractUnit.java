@@ -2,6 +2,7 @@ package com.yellowbrossproductions.towerdefenseunits.entities;
 
 import com.yellowbrossproductions.towerdefenseunits.client.model.animation.ICanBeAnimated;
 import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
+import com.yellowbrossproductions.towerdefenseunits.init.TDUItemsAndBlocks;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUSoundEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -13,17 +14,19 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidType;
 
 import java.util.List;
 import java.util.function.Predicate;
 
-public class AbstractUnit extends AbstractGolem implements ICanBeAnimated {
+public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimated {
     public static final Predicate<LivingEntity> CONFIG_PREDICATE = (pEntity) -> (pEntity instanceof Mob &&
             TowerDefenseConfig.unitTargetList_whiteorblack.get() == (TowerDefenseConfig.unitTargetList.get().contains(pEntity.getEncodeId()) || TowerDefenseConfig.unitTargetList.get().contains(pEntity.getType().getKey(pEntity.getType()).getNamespace())));
     protected static final EntityDataAccessor<String> ANIMATION_STATE = SynchedEntityData.defineId(AbstractUnit.class, EntityDataSerializers.STRING);
@@ -78,6 +81,20 @@ public class AbstractUnit extends AbstractGolem implements ICanBeAnimated {
         }
         if (!(pSource.getEntity() instanceof Enemy) && pSource.getEntity() != null && !(pSource.getEntity() instanceof Player)) {
             return false;
+        }
+        if (pSource.getEntity() instanceof Player player && player.getMainHandItem().getItem() instanceof PickaxeItem && this.getDropItem() != null && this.isAlive()) {
+            ItemEntity item = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), this.getDropItem());
+            item.setNoPickUpDelay();
+            if (this.hasCustomName()) {
+                item.getItem().setHoverName(this.getCustomName());
+            }
+            CompoundTag compoundNBT = item.getItem().getOrCreateTagElement("unit_data");
+            this.addAdditionalSaveData(compoundNBT);
+
+            this.level().addFreshEntity(item);
+            this.kill();
+
+            return super.hurt(pSource, pAmount);
         }
         return super.hurt(pSource, pAmount);
     }
@@ -183,6 +200,8 @@ public class AbstractUnit extends AbstractGolem implements ICanBeAnimated {
         }
         return super.mobInteract(pPlayer, pHand);
     }
+
+    public abstract ItemStack getDropItem();
 
     public int getUsingUltraTicks() {
         return this.entityData.get(USING_ULTRA_TICKS);

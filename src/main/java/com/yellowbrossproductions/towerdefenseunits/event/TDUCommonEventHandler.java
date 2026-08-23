@@ -1,6 +1,7 @@
 package com.yellowbrossproductions.towerdefenseunits.event;
 
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
+import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEffects;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
@@ -46,6 +47,7 @@ public class TDUCommonEventHandler {
         @SubscribeEvent
         public static void createAttributes(EntityAttributeCreationEvent event) {
             event.put(TDUEntityTypes.Turret.get(), Turret.createAttributes().build());
+            event.put(TDUEntityTypes.Angerer.get(), Angerer.createAttributes().build());
         }
     }
 

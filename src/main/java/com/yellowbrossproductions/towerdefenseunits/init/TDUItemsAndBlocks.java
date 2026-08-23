@@ -18,6 +18,7 @@ public class TDUItemsAndBlocks {
 
     // Units
     public static final RegistryObject<Item> TURRET = ITEMS.register("turret", () -> new UnitItemBase("turret"));
+    public static final RegistryObject<Item> ANGERER = ITEMS.register("angerer", () -> new UnitItemBase("angerer"));
 
     // Blocks
     public static final RegistryObject<Block> UNIT_STATION = BLOCKS.register("unit_station",

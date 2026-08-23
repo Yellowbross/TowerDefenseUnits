@@ -54,6 +54,11 @@ public class Turret extends AbstractUnit implements RangedAttackMob {
     }
 
     @Override
+    public ItemStack getDropItem() {
+        return TDUItemsAndBlocks.TURRET.get().getDefaultInstance();
+    }
+
+    @Override
     public void performRangedAttack(LivingEntity pTarget, float pVelocity) {
         this.playSound(SoundEvents.DISPENSER_LAUNCH, 1.0F, 1.0F);
         this.fireProjectile(pTarget, pVelocity, 8.0F);
@@ -112,29 +117,6 @@ public class Turret extends AbstractUnit implements RangedAttackMob {
             this.remove(RemovalReason.KILLED);
         }
         super.die(pDamageSource);
-    }
-
-    @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
-        if (pSource.getEntity() instanceof Player player) {
-            if (player.getMainHandItem().getItem() instanceof PickaxeItem) {
-                if (this.isAlive()) {
-                    ItemEntity item = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), TDUItemsAndBlocks.TURRET.get().getDefaultInstance());
-                    item.setNoPickUpDelay();
-                    if (this.hasCustomName()) {
-                        item.getItem().setHoverName(this.getCustomName());
-                    }
-                    CompoundTag compoundNBT = item.getItem().getOrCreateTagElement("unit_data");
-                    this.addAdditionalSaveData(compoundNBT);
-
-                    this.level().addFreshEntity(item);
-                    this.kill();
-                }
-
-                return super.hurt(pSource, pAmount);
-            }
-        }
-        return super.hurt(pSource, pAmount);
     }
 
     public static void information(List<Component> tooltip, boolean cutTheCrap) {
