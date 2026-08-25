@@ -2,7 +2,6 @@ package com.yellowbrossproductions.towerdefenseunits.entities;
 
 import com.yellowbrossproductions.towerdefenseunits.client.model.animation.ICanBeAnimated;
 import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
-import com.yellowbrossproductions.towerdefenseunits.init.TDUItemsAndBlocks;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUSoundEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,7 +22,6 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidType;
 
-import java.util.List;
 import java.util.function.Predicate;
 
 public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimated {
@@ -37,6 +35,7 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
     private boolean clientHasSpawned = false;
     public int clientFlashTicks = 0;
     public boolean isAllowedToMove = false;
+    public boolean canDoSpecialDeathMoves = true;
 
     public AbstractUnit(EntityType<? extends AbstractGolem> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
@@ -92,8 +91,8 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
             this.addAdditionalSaveData(compoundNBT);
 
             this.level().addFreshEntity(item);
+            this.canDoSpecialDeathMoves = false;
             this.kill();
-
             return super.hurt(pSource, pAmount);
         }
         return super.hurt(pSource, pAmount);

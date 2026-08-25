@@ -1,9 +1,11 @@
 package com.yellowbrossproductions.towerdefenseunits.event;
 
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
+import com.yellowbrossproductions.towerdefenseunits.client.model.units.AngererModel;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.TurretModel;
 import com.yellowbrossproductions.towerdefenseunits.client.render.projectile.UnitArrowRenderer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.layer.SpicyLayer;
+import com.yellowbrossproductions.towerdefenseunits.client.render.units.AngererRenderer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.units.TurretRenderer;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
 import net.minecraft.client.Minecraft;
@@ -30,12 +32,14 @@ public class TDUClientEventHandler {
         @SubscribeEvent
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(TurretModel.LAYER_LOCATION, TurretModel::createBodyLayer);
+            event.registerLayerDefinition(AngererModel.LAYER_LOCATION, AngererModel::createBodyLayer);
         }
 
         @SubscribeEvent
         public static void onClientSetup(EntityRenderersEvent.RegisterRenderers event) {
             // Units
             event.registerEntityRenderer(TDUEntityTypes.Turret.get(), TurretRenderer::new);
+            event.registerEntityRenderer(TDUEntityTypes.Angerer.get(), AngererRenderer::new);
 
             // Projectiles
             event.registerEntityRenderer(TDUEntityTypes.UnitArrow.get(), UnitArrowRenderer::new);

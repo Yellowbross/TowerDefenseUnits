@@ -1,5 +1,6 @@
 package com.yellowbrossproductions.towerdefenseunits.entities.units;
 
+import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUItemsAndBlocks;
 import com.yellowbrossproductions.towerdefenseunits.util.EntityUtil;
@@ -23,8 +24,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.warden.AngerLevel;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,6 +40,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class Angerer extends AbstractUnit {
     private static final EntityDataAccessor<Float> FORCEFIELD_HEALTH = SynchedEntityData.defineId(Angerer.class, EntityDataSerializers.FLOAT);
@@ -130,6 +137,32 @@ public class Angerer extends AbstractUnit {
         return super.mobInteract(pPlayer, pHand);
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+
+        if (this.tickCount % 20 == 0) {
+            this.pistonOffMobs();
+        }
+    }
+
+    private void pistonOffMobs() {
+        List<Mob> list = this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(100.0F), p ->
+                p instanceof Enemy && EntityUtil.isThatMobAnEnemy(p, this) && !EntityUtil.doesMobHaveIgnoredTarget(p) && p.hasLineOfSight(this) &&
+                p.level().getEntities(p, p.getBoundingBox().inflate(p.getAttributeValue(Attributes.FOLLOW_RANGE))).contains(this) &&
+                        TowerDefenseConfig.mobAngererlist_whiteorblack.get() == (TowerDefenseConfig.mobAngererList.get().contains(p.getEncodeId()) || TowerDefenseConfig.mobAngererList.get().contains(EntityType.getKey(p.getType()).getNamespace())));
+        for (Mob attacker : list) {
+            attacker.setTarget(this);
+
+            attacker.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, this.getUUID(), 600);
+            attacker.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, this, 600);
+            if (attacker instanceof Warden warden) {
+                warden.increaseAngerAt(this, AngerLevel.ANGRY.getMinimumAnger() + 20, false);
+                warden.setAttackTarget(this);
+            }
+        }
+    }
+
     @Nullable
     @Override
     protected SoundEvent getHurtSound(DamageSource pDamageSource) {
@@ -148,8 +181,8 @@ public class Angerer extends AbstractUnit {
         this.level().levelEvent(2001, this.blockPosition(), Block.getId(Blocks.OAK_FENCE.defaultBlockState()));
         this.level().levelEvent(2001, this.blockPosition().above(), Block.getId(Blocks.DISPENSER.defaultBlockState()));
         if (!this.level().isClientSide) {
-            if (this.getFusionType() == 1) {
-                UnitExplosion.create(this.level(), this, this.getX(), this.getY(), this.getZ(), 4.0F, false);
+            if (this.getFusionType() == 1 && this.canDoSpecialDeathMoves) {
+                UnitExplosion.create(this, 4.0F);
             }
             this.remove(RemovalReason.KILLED);
         }

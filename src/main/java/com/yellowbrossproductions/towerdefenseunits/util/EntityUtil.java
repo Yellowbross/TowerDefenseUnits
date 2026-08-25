@@ -6,6 +6,7 @@ import com.yellowbrossproductions.towerdefenseunits.packet.ParticlePacket;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -26,11 +27,15 @@ public class EntityUtil {
         }
     }
 
-    public static boolean doesMobHaveIgnoredTarget(Mob attacker) {
-        if (attacker.getTarget() != null) {
-            return attacker.getTarget().getType().is(TowerDefenseUnits.IGNORED_TARGETS);
+    public static boolean isThatMobAnEnemy(Entity target, Mob attacker) {
+        if (attacker.getTeam() != null || target.getTeam() != null) {
+            return attacker.getTeam() != target.getTeam();
         } else {
-            return false;
+            return true;
         }
+    }
+
+    public static boolean doesMobHaveIgnoredTarget(Mob attacker) {
+        return attacker.getTarget() != null && attacker.getTarget().getType().is(TowerDefenseUnits.IGNORED_TARGETS);
     }
 }

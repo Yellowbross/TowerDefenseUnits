@@ -1,10 +1,12 @@
 package com.yellowbrossproductions.towerdefenseunits.event;
 
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
+import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEffects;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
+import com.yellowbrossproductions.towerdefenseunits.init.TDUItemsAndBlocks;
 import com.yellowbrossproductions.towerdefenseunits.packet.PacketHandler;
 import com.yellowbrossproductions.towerdefenseunits.util.EntityUtil;
 import com.yellowbrossproductions.towerdefenseunits.util.RandomTradeBuilder;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -42,6 +45,7 @@ public class TDUCommonEventHandler {
         @SubscribeEvent
         public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
             SpawnPlacements.register(TDUEntityTypes.Turret.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
+            SpawnPlacements.register(TDUEntityTypes.Angerer.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
         }
 
         @SubscribeEvent
@@ -56,6 +60,7 @@ public class TDUCommonEventHandler {
         if (event.getType() == TDUVillagerProfessions.UNITOLOGIST.get()) {
             event.getTrades().get(1).add(new RandomTradeBuilder(12, 2, 1.0F).setPrice(Items.COBBLESTONE, 3, 5).setForSale(Items.EMERALD, 1, 1).build());
             event.getTrades().get(2).add(new RandomTradeBuilder(12, 1, 1.0F).setPrice(Items.IRON_PICKAXE, 1, 1).setForSale(Items.EMERALD, 4, 6).build());
+            event.getTrades().get(5).add(new RandomTradeBuilder(10, 5, 1.0F).setEmeraldPrice(6).setForSale(TDUItemsAndBlocks.TURRET.get(), 1, 1).build());
         }
     }
 
