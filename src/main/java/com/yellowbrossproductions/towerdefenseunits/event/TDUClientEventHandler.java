@@ -1,19 +1,24 @@
 package com.yellowbrossproductions.towerdefenseunits.event;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.AngererModel;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.TurretModel;
+import com.yellowbrossproductions.towerdefenseunits.client.render.TDUShaders;
 import com.yellowbrossproductions.towerdefenseunits.client.render.projectile.UnitArrowRenderer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.layer.SpicyLayer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.units.AngererRenderer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.units.TurretRenderer;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import java.io.IOException;
 
 @Mod.EventBusSubscriber(modid = TowerDefenseUnits.MOD_ID, value = Dist.CLIENT)
 public class TDUClientEventHandler {
@@ -43,6 +48,11 @@ public class TDUClientEventHandler {
 
             // Projectiles
             event.registerEntityRenderer(TDUEntityTypes.UnitArrow.get(), UnitArrowRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void registerShaders(RegisterShadersEvent event) throws IOException {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), TowerDefenseUnits.prefix("rendertype_entity_textured_translucent_overlay"), DefaultVertexFormat.NEW_ENTITY), TDUShaders::setRendertypeEntityTexturedTranslucentOverlayShader);
         }
     }
 

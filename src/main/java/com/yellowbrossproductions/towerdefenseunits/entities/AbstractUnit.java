@@ -222,6 +222,7 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
         this.playSound(TDUSoundEvents.ULTRA.get(), 2.0F, 1.0F);
         this.setUsingUltraTicks(1);
         this.setUltraActivated(true);
+        this.heal(this.getMaxHealth());
     }
 
     public void tickUltra() {

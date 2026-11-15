@@ -14,8 +14,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class AngererRenderer extends AbstractUnitRenderer<Angerer, AngererModel<Angerer>> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(TowerDefenseUnits.MOD_ID, "textures/entity/units/defense/angerer/angerer.png");
-    private static final ResourceLocation TNT = new ResourceLocation(TowerDefenseUnits.MOD_ID, "textures/entity/units/defense/angerer/tnt.png");
+    private static final ResourceLocation TEXTURE = TowerDefenseUnits.prefix("textures/entity/units/defense/angerer/angerer.png");
+    private static final ResourceLocation TNT = TowerDefenseUnits.prefix("textures/entity/units/defense/angerer/tnt.png");
 
     public AngererRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new AngererModel<>(renderManagerIn.bakeLayer(AngererModel.LAYER_LOCATION)), 0.5f);

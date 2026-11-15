@@ -36,6 +36,7 @@ public class TowerDefenseUnits {
             .displayItems((parameters, output) -> {
                 output.accept(TDUItemsAndBlocks.UNIT_STATION_ITEM.get());
                 output.accept(TDUItemsAndBlocks.TURRET.get());
+                output.accept(TDUItemsAndBlocks.ANGERER.get());
             })
             .build());
 

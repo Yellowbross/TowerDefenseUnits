@@ -17,7 +17,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class SpicyLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    public static final ResourceLocation POISON = new ResourceLocation(TowerDefenseUnits.MOD_ID, "textures/entity/misc/layers/spicy.png");
+    public static final ResourceLocation LAYER = TowerDefenseUnits.prefix("textures/entity/misc/layers/spicy.png");
 
     public SpicyLayer(RenderLayerParent renderer) {
         super(renderer);
@@ -29,7 +29,7 @@ public class SpicyLayer<T extends LivingEntity, M extends EntityModel<T>> extend
             EntityModel<T> entityModel = this.getParentModel();
             entityModel.prepareMobModel(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks);
             this.getParentModel().copyPropertiesTo(entityModel);
-            VertexConsumer vertexConsumer = bufferIn.getBuffer(TDURenderTypes.getMask(POISON));
+            VertexConsumer vertexConsumer = bufferIn.getBuffer(TDURenderTypes.getMask(LAYER));
             entityModel.setupAnim(entitylivingbaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             entityModel.renderToBuffer(poseStack, vertexConsumer, packedLightIn, OverlayTexture.NO_OVERLAY,
                     1.0F, 1.0F, 1.0F, 0.25F);

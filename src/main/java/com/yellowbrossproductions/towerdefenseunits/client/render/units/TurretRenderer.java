@@ -12,7 +12,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class TurretRenderer extends AbstractUnitRenderer<Turret, TurretModel<Turret>> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(TowerDefenseUnits.MOD_ID, "textures/entity/units/offense/turret.png");
+    private static final ResourceLocation TEXTURE = TowerDefenseUnits.prefix("textures/entity/units/offense/turret.png");
 
     public TurretRenderer(EntityRendererProvider.Context renderManagerIn) {
         super(renderManagerIn, new TurretModel<>(renderManagerIn.bakeLayer(TurretModel.LAYER_LOCATION)), 0.5f);

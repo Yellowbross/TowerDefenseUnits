@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
+import com.yellowbrossproductions.towerdefenseunits.client.render.layer.UnitCrackLayer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.util.RenderUtil;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
 import net.minecraft.client.model.EntityModel;
@@ -23,6 +24,7 @@ public abstract class AbstractUnitRenderer<T extends AbstractUnit, M extends Ent
 
     public AbstractUnitRenderer(EntityRendererProvider.Context pContext, M pModel, float pShadowRadius) {
         super(pContext, pModel, pShadowRadius);
+        this.addLayer(new UnitCrackLayer<>(this));
     }
 
     @Override
