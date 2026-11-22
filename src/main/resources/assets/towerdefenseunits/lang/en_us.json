@@ -47,6 +47,7 @@
   "tooltip.towerdefenseunits.nocturnal_warning": "§cNocturnal - Only works at night",
   "tooltip.towerdefenseunits.helpless_warning": "§cHelpless - Can't kill mobs on its own",
   "tooltip.towerdefenseunits.claustrophobic_warning": "§cClaustrophobic - Requires open space",
+  "tooltip.towerdefenseunits.manual_warning": "§cManual - Requires player interaction",
 
   "tooltip.towerdefenseunits.feedable_hint": "§dFeedable - This unit can be buffed further",
 
@@ -55,11 +56,12 @@
   "tooltip.towerdefenseunits.feedable_flintsteel_hint": "§7Can be fed Flint & Steel to burn mobs.",
   "tooltip.towerdefenseunits.feedable_powdersnow_hint": "§7Can be fed Powder Snow to freeze mobs.",
 
-  "tooltip.towerdefenseunits.angerer_hint": "§7Diverts mobs to itself",
+  "tooltip.towerdefenseunits.angerer_hint": "§7Redirects the aggro of enemies onto itself",
   "tooltip.towerdefenseunits.angerer_shield_hint": "§7Sneak-right-click w/ shield to protect",
   "tooltip.towerdefenseunits.angerer_ultimate_hint": "§eUltimate: Creates a forcefield around itself, protecting everything inside",
+  "tooltip.towerdefenseunits.angerer_feedable_hint": "§7Sneak-right-click w/ TNT to make explosive",
 
-  "tooltip.towerdefenseunits.turret_hint": "§7Shoots arrows quickly at mobs",
+  "tooltip.towerdefenseunits.turret_hint": "§7Basic defender that shoots arrows at mobs",
   "tooltip.towerdefenseunits.turret_ultimate_hint": "§eUltimate: Rains exploding arrows from the sky",
 
   "tooltip.towerdefenseunits.sniping_turret_hint": "§7Slowly snipes mobs from far away",

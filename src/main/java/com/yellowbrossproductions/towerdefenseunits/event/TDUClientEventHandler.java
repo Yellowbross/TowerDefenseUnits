@@ -2,6 +2,7 @@ package com.yellowbrossproductions.towerdefenseunits.event;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
+import com.yellowbrossproductions.towerdefenseunits.client.model.units.AngererForcefieldModel;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.AngererModel;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.TurretModel;
 import com.yellowbrossproductions.towerdefenseunits.client.render.TDUShaders;
@@ -38,6 +39,7 @@ public class TDUClientEventHandler {
         public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(TurretModel.LAYER_LOCATION, TurretModel::createBodyLayer);
             event.registerLayerDefinition(AngererModel.LAYER_LOCATION, AngererModel::createBodyLayer);
+            event.registerLayerDefinition(AngererForcefieldModel.LAYER_LOCATION, AngererForcefieldModel::createBodyLayer);
         }
 
         @SubscribeEvent

@@ -62,7 +62,7 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         this.setFusionType(pCompound.getInt("FusionType"));
-        this.setUnitDirection(pCompound.getInt("UnitDirection"));
+        this.setUnitDirection(pCompound.getFloat("UnitDirection"));
     }
 
     public float getUnitDirection() {

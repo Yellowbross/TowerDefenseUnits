@@ -3,9 +3,12 @@ package com.yellowbrossproductions.towerdefenseunits.entities.units;
 import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUItemsAndBlocks;
+import com.yellowbrossproductions.towerdefenseunits.init.TDUSoundEvents;
 import com.yellowbrossproductions.towerdefenseunits.util.EntityUtil;
 import com.yellowbrossproductions.towerdefenseunits.util.UnitExplosion;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,10 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -38,6 +38,7 @@ import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,8 +63,28 @@ public class Angerer extends AbstractUnit {
         this.entityData.define(FORCEFIELD_HEALTH, 0.0F);
     }
 
+    @Override
+    public void readAdditionalSaveData(CompoundTag pCompound) {
+        super.readAdditionalSaveData(pCompound);
+        this.setForcefieldHealth(pCompound.getFloat("ForcefieldHealth"));
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag pCompound) {
+        super.addAdditionalSaveData(pCompound);
+        pCompound.putFloat("ForcefieldHealth", this.getForcefieldHealth());
+    }
+
+    public float getForcefieldHealth() {
+        return this.entityData.get(FORCEFIELD_HEALTH);
+    }
+
+    public void setForcefieldHealth(float value) {
+        this.entityData.set(FORCEFIELD_HEALTH, value);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
-        return PathfinderMob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, (double) 0.0F)
+        return PathfinderMob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.0F)
                 .add(Attributes.MAX_HEALTH, 35.0D)
                 .add(Attributes.ATTACK_DAMAGE, 0.0D)
                 .add(Attributes.FOLLOW_RANGE, 20.0D)
@@ -81,7 +102,7 @@ public class Angerer extends AbstractUnit {
             ItemStack stack = this.getMainHandItem();
             if (stack.getItem() instanceof ShieldItem shield && shield.canBeDepleted() && !pSource.is(DamageTypeTags.BYPASSES_SHIELD)) {
                 if (this.invulnerableTime < 1 && !pSource.is(DamageTypeTags.BYPASSES_COOLDOWN)) {
-                    stack.setDamageValue(stack.getDamageValue() + 1);
+                    stack.setDamageValue(stack.getDamageValue() + (int)pAmount);
                     if (stack.getDamageValue() >= stack.getMaxDamage()) {
                         this.broadcastBreakEvent(EquipmentSlot.MAINHAND);
                         this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -144,6 +165,45 @@ public class Angerer extends AbstractUnit {
         if (this.tickCount % 20 == 0) {
             this.pistonOffMobs();
         }
+
+        if (this.getForcefieldHealth() > 0) {
+            double size = 3.0d;
+            List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(
+                    this.getX() - size, this.getY() - size, this.getZ() - size,
+                    this.getX() + size, this.getY() + size, this.getZ() + size));
+
+            for (LivingEntity entity : list) {
+                if (entity instanceof Enemy && EntityUtil.isThatMobAnEnemy(entity, this)) {
+                    entity.setDeltaMovement(entity.getDeltaMovement().add(entity.position().subtract(this.position()).normalize().scale(2.0f)));
+                    entity.hurt(this.damageSources().indirectMagic(this, this), 1.0F);
+                    entity.invulnerableTime = 0;
+                    this.playSound(TDUSoundEvents.ENTITY_FORCEFIELD_DAMAGE.get(), 2.0F, this.getVoicePitch());
+                    this.setForcefieldHealth(this.getForcefieldHealth() - (entity.getMaxHealth() / 10.0f));
+                    if (this.getForcefieldHealth() <= 0) {
+                        UnitExplosion.create(this, 6.0F);
+                        this.playSound(TDUSoundEvents.ENTITY_FORCEFIELD_EXPLODE.get(), 4.0F, this.getVoicePitch());
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        if (this.getForcefieldHealth() > 0) return TDUSoundEvents.ENTITY_FORCEFIELD_IDLE.get();
+        return super.getAmbientSound();
+    }
+
+    @Override
+    public void tickUltra() {
+        this.endUltra();
+    }
+
+    @Override
+    public void endUltra() {
+        super.endUltra();
+        UnitExplosion.create(this, 6.0F);
+        this.setForcefieldHealth(2000.0f);
     }
 
     private void pistonOffMobs() {
@@ -187,5 +247,13 @@ public class Angerer extends AbstractUnit {
             this.remove(RemovalReason.KILLED);
         }
         super.die(pDamageSource);
+    }
+
+    public static void information(List<Component> tooltip, boolean cutTheCrap) {
+        tooltip.add(Component.translatable("tooltip.towerdefenseunits.angerer_hint"));
+        if (!cutTheCrap) tooltip.add(Component.translatable("tooltip.towerdefenseunits.angerer_shield_hint"));
+        tooltip.add(Component.translatable("tooltip.towerdefenseunits.feedable_hint"));
+        if (!cutTheCrap) tooltip.add(Component.translatable("tooltip.towerdefenseunits.angerer_feedable_hint"));
+        if (!cutTheCrap) tooltip.add(Component.translatable("tooltip.towerdefenseunits.angerer_ultimate_hint"));
     }
 }

@@ -1,6 +1,7 @@
 package com.yellowbrossproductions.towerdefenseunits.event;
 
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
+import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
@@ -15,15 +16,14 @@ import com.yellowbrossproductions.towerdefenseunits.util.UnitExplosion;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -61,6 +61,16 @@ public class TDUCommonEventHandler {
             event.getTrades().get(1).add(new RandomTradeBuilder(12, 2, 1.0F).setPrice(Items.COBBLESTONE, 3, 5).setForSale(Items.EMERALD, 1, 1).build());
             event.getTrades().get(2).add(new RandomTradeBuilder(12, 1, 1.0F).setPrice(Items.IRON_PICKAXE, 1, 1).setForSale(Items.EMERALD, 4, 6).build());
             event.getTrades().get(5).add(new RandomTradeBuilder(10, 5, 1.0F).setEmeraldPrice(6).setForSale(TDUItemsAndBlocks.TURRET.get(), 1, 1).build());
+        }
+    }
+
+    @SubscribeEvent
+    public static void handleAIGoals(EntityJoinLevelEvent event) {
+        Entity entity = event.getEntity();
+        if (entity instanceof Enemy && entity instanceof PathfinderMob enemy) {
+            if (TowerDefenseConfig.mobAngererlist_whiteorblack.get() == (TowerDefenseConfig.mobAngererList.get().contains(entity.getEncodeId()) || TowerDefenseConfig.mobAngererList.get().contains(EntityType.getKey(entity.getType()).getNamespace()))) {
+                enemy.targetSelector.addGoal(0, new NearestAttackableTargetGoal<>(enemy, Angerer.class, true, false));
+            }
         }
     }
 

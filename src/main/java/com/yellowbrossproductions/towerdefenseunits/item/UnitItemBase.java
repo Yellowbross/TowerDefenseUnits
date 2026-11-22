@@ -2,6 +2,7 @@ package com.yellowbrossproductions.towerdefenseunits.item;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
+import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
 import net.minecraft.client.Minecraft;
@@ -52,17 +53,16 @@ public class UnitItemBase extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flagIn) {
         super.appendHoverText(stack, level, tooltip, flagIn);
-        if (!InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT)) {
-            this.information(tooltip, true);
-            tooltip.add(Component.translatable("tooltip.towerdefenseunits.shift"));
-        } else {
-            this.information(tooltip, false);
-        }
+
+        boolean holdingShift = !InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT);
+        this.information(tooltip, holdingShift);
+        if (holdingShift) tooltip.add(Component.translatable("tooltip.towerdefenseunits.shift"));
     }
 
     public void information(List<Component> tooltip, boolean cutTheCrap) {
         switch (this.name) {
             case "turret" -> Turret.information(tooltip, cutTheCrap);
+            case "angerer" -> Angerer.information(tooltip, cutTheCrap);
         }
     }
 

@@ -83,7 +83,7 @@ public abstract class TDURenderTypes extends RenderType {
     });
 
     public static RenderType entityTexturedTranslucentOverlay(ResourceLocation pParentTexture, ResourceLocation pOverlayTexture, float pPixelDensity) {
-        return ENTITY_TEXTURED_TRANSLUCENT_OVERLAY.apply(Triple.of(pParentTexture != null ? pParentTexture : new ResourceLocation(""), pOverlayTexture, pPixelDensity));
+        return ENTITY_TEXTURED_TRANSLUCENT_OVERLAY.apply(Triple.of(pParentTexture != null ? pParentTexture : TowerDefenseUnits.prefix("textures/nothing.png"), pOverlayTexture, pPixelDensity));
     }
 
     public static class CustomIndexedMultiTextureStateShard extends EmptyTextureStateShard {
