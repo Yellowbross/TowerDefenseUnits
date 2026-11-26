@@ -2,6 +2,7 @@ package com.yellowbrossproductions.towerdefenseunits.entities.units;
 
 import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
+import com.yellowbrossproductions.towerdefenseunits.init.TDUEffects;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUItemsAndBlocks;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUSoundEvents;
 import com.yellowbrossproductions.towerdefenseunits.util.EntityUtil;
@@ -19,6 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -31,6 +33,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.warden.AngerLevel;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PickaxeItem;
@@ -99,6 +103,8 @@ public class Angerer extends AbstractUnit {
     @Override
     public boolean hurt(DamageSource pSource, float pAmount) {
         if (!pSource.is(DamageTypes.GENERIC_KILL) && !(pSource.getEntity() instanceof Player player && player.getMainHandItem().getItem() instanceof PickaxeItem)) {
+            if (this.getForcefieldHealth() > 0) return false;
+
             ItemStack stack = this.getMainHandItem();
             if (stack.getItem() instanceof ShieldItem shield && shield.canBeDepleted() && !pSource.is(DamageTypeTags.BYPASSES_SHIELD)) {
                 if (this.invulnerableTime < 1 && !pSource.is(DamageTypeTags.BYPASSES_COOLDOWN)) {
@@ -110,6 +116,7 @@ public class Angerer extends AbstractUnit {
                     this.invulnerableTime = 10;
                     this.playSound(SoundEvents.SHIELD_BLOCK, 1.0F, this.getVoicePitch());
                     this.setDeltaMovement(this.getDeltaMovement().add(0, 0.2, 0));
+                    if (pSource.getEntity() instanceof LivingEntity enemy) this.blockUsingShield(enemy);
                 }
                 return false;
             }
@@ -168,23 +175,42 @@ public class Angerer extends AbstractUnit {
 
         if (this.getForcefieldHealth() > 0) {
             double size = 3.0d;
-            List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(
+            List<Entity> list = this.level().getEntities(this, new AABB(
                     this.getX() - size, this.getY() - size, this.getZ() - size,
-                    this.getX() + size, this.getY() + size, this.getZ() + size));
+                    this.getX() + size, this.getY() + size, this.getZ() + size), Entity::isAlive);
 
-            for (LivingEntity entity : list) {
-                if (entity instanceof Enemy && EntityUtil.isThatMobAnEnemy(entity, this)) {
-                    entity.setDeltaMovement(entity.getDeltaMovement().add(entity.position().subtract(this.position()).normalize().scale(2.0f)));
-                    entity.hurt(this.damageSources().indirectMagic(this, this), 1.0F);
-                    entity.invulnerableTime = 0;
-                    this.playSound(TDUSoundEvents.ENTITY_FORCEFIELD_DAMAGE.get(), 2.0F, this.getVoicePitch());
-                    this.setForcefieldHealth(this.getForcefieldHealth() - (entity.getMaxHealth() / 10.0f));
-                    if (this.getForcefieldHealth() <= 0) {
-                        UnitExplosion.create(this, 6.0F);
-                        this.playSound(TDUSoundEvents.ENTITY_FORCEFIELD_EXPLODE.get(), 4.0F, this.getVoicePitch());
+            for (Entity entity : list) {
+                if (entity instanceof LivingEntity living) {
+                    if (living instanceof Enemy && EntityUtil.isThatMobAnEnemy(entity, this)) {
+                        entity.setDeltaMovement(entity.getDeltaMovement().add(entity.position().subtract(this.position()).normalize().scale(2.0f)));
+                        living.hurt(this.damageSources().indirectMagic(this, this), 1.0F);
+                        living.invulnerableTime = 0;
+                        if (this.getForcefieldHealth() > 0) this.damageForcefield(living.getMaxHealth() / 10.0f);
+                    } else {
+                        MobEffectInstance shielded = new MobEffectInstance(TDUEffects.SHIELDED.get(), 5, 0, false, false, true);
+                        living.addEffect(shielded);
+                    }
+                }
+                if (entity instanceof Projectile projectile) {
+                    Entity owner = projectile.getOwner();
+                    if (owner instanceof LivingEntity living && living instanceof Enemy && EntityUtil.isThatMobAnEnemy(living, this)) {
+                        if (projectile instanceof Arrow arrow && this.getForcefieldHealth() > 0) this.damageForcefield((float) arrow.getBaseDamage());
+                        else if (this.getForcefieldHealth() > 0) this.damageForcefield(living.getMaxHealth() / 10.0f);
+
+                        entity.setDeltaMovement(entity.getDeltaMovement().add(entity.position().subtract(this.position()).normalize().scale(2.0f)));
+                        entity.hurtMarked = true;
                     }
                 }
             }
+        }
+    }
+
+    private void damageForcefield(float damage) {
+        this.playSound(TDUSoundEvents.ENTITY_FORCEFIELD_DAMAGE.get(), 2.0F, this.getVoicePitch());
+        this.setForcefieldHealth(this.getForcefieldHealth() - damage);
+        if (this.getForcefieldHealth() <= 0) {
+            UnitExplosion.create(this, 6.0F);
+            this.playSound(TDUSoundEvents.ENTITY_FORCEFIELD_EXPLODE.get(), 4.0F, this.getVoicePitch());
         }
     }
 
@@ -204,6 +230,14 @@ public class Angerer extends AbstractUnit {
         super.endUltra();
         UnitExplosion.create(this, 6.0F);
         this.setForcefieldHealth(2000.0f);
+
+        double size = 3.0d;
+        List<Entity> list = this.level().getEntities(this, new AABB(
+                this.getX() - size, this.getY() - size, this.getZ() - size,
+                this.getX() + size, this.getY() + size, this.getZ() + size), Entity::isAlive);
+        for (Entity entity : list) {
+            if (entity instanceof Projectile projectile && (projectile.getOwner() instanceof Enemy && EntityUtil.isThatMobAnEnemy(projectile.getOwner(), this))) projectile.discard();
+        }
     }
 
     private void pistonOffMobs() {

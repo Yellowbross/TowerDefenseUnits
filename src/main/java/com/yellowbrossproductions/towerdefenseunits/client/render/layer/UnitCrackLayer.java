@@ -26,20 +26,22 @@ public class UnitCrackLayer<T extends LivingEntity, M extends EntityModel<T>> ex
 
     @Override
     public void render(PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, T pLivingEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
+        boolean flag = pLivingEntity.hurtTime > 0;
+
         float healthCalculation = (pLivingEntity.getMaxHealth() / 4.0F);
         if (pLivingEntity.getHealth() >= healthCalculation * 3) return;
         VertexConsumer buffer;
         if (pLivingEntity.getHealth() < healthCalculation * 3) {
             buffer = pBuffer.getBuffer(TDURenderTypes.entityTexturedTranslucentOverlay(this.getTextureLocation(pLivingEntity), LOW, 1));
-            this.getParentModel().renderToBuffer(pPoseStack, buffer, pPackedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            this.getParentModel().renderToBuffer(pPoseStack, buffer, pPackedLight, OverlayTexture.pack(0.0F, flag), 1, 1, 1, 1);
         }
         if (pLivingEntity.getHealth() < healthCalculation * 2) {
             buffer = pBuffer.getBuffer(TDURenderTypes.entityTexturedTranslucentOverlay(this.getTextureLocation(pLivingEntity), MEDIUM, 1));
-            this.getParentModel().renderToBuffer(pPoseStack, buffer, pPackedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            this.getParentModel().renderToBuffer(pPoseStack, buffer, pPackedLight, OverlayTexture.pack(0.0F, flag), 1, 1, 1, 1);
         }
         if (pLivingEntity.getHealth() < healthCalculation * 1) {
             buffer = pBuffer.getBuffer(TDURenderTypes.entityTexturedTranslucentOverlay(this.getTextureLocation(pLivingEntity), HIGH, 1));
-            this.getParentModel().renderToBuffer(pPoseStack, buffer, pPackedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            this.getParentModel().renderToBuffer(pPoseStack, buffer, pPackedLight, OverlayTexture.pack(0.0F, flag), 1, 1, 1, 1);
         }
     }
 }

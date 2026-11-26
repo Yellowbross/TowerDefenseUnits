@@ -15,6 +15,7 @@ import com.yellowbrossproductions.towerdefenseunits.init.TDUVillagerProfessions;
 import com.yellowbrossproductions.towerdefenseunits.util.UnitExplosion;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -83,6 +84,9 @@ public class TDUCommonEventHandler {
                 MobEffectInstance mobeffectinstance = new MobEffectInstance(TDUEffects.SPICY.get(), 160, 0, false, false, false);
                 mob.addEffect(mobeffectinstance);
             }
+        }
+        if (mob.hasEffect(TDUEffects.SHIELDED.get()) && event.getSource() != mob.damageSources().genericKill()) {
+            event.setCanceled(true);
         }
     }
 
