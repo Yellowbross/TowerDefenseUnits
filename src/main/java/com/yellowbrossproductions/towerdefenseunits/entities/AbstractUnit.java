@@ -56,6 +56,7 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
         super.addAdditionalSaveData(pCompound);
         pCompound.putInt("FusionType", this.getFusionType());
         pCompound.putFloat("UnitDirection", this.getUnitDirection());
+        pCompound.putBoolean("isAllowedToMove", this.isAllowedToMove);
     }
 
     @Override
@@ -63,6 +64,7 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
         super.readAdditionalSaveData(pCompound);
         this.setFusionType(pCompound.getInt("FusionType"));
         this.setUnitDirection(pCompound.getFloat("UnitDirection"));
+        this.isAllowedToMove = pCompound.getBoolean("isAllowedToMove");
     }
 
     public float getUnitDirection() {
@@ -112,8 +114,8 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
     }
 
     @Override
-    protected void doPush(Entity p_20971_) {
-        if (this.isAllowedToMove) super.doPush(p_20971_);
+    protected void doPush(Entity pEntity) {
+        if (this.isAllowedToMove) super.doPush(pEntity);
     }
 
     @Override
@@ -128,18 +130,22 @@ public abstract class AbstractUnit extends AbstractGolem implements ICanBeAnimat
 
         super.tick();
 
-        this.setYRot(this.getUnitDirection());
-        this.yBodyRot = this.getYRot();
+        if (!this.isAllowedToMove) {
+            this.setYRot(this.getUnitDirection());
+            this.yBodyRot = this.getYRot();
+        }
     }
 
     @Override
-    public boolean isPushedByFluid() {
-        return false;
+    public boolean isPushedByFluid(FluidType type) {
+        if (!this.isAllowedToMove) return false;
+        return super.isPushedByFluid(type);
     }
 
     @Override
     protected float getJumpPower() {
-        return 0.0F;
+        if (!this.isAllowedToMove) return 0.0F;
+        return super.getJumpPower();
     }
 
     public String getAnimationState() {
