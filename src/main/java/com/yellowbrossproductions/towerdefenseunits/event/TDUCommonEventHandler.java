@@ -4,6 +4,7 @@ import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
 import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
+import com.yellowbrossproductions.towerdefenseunits.entities.units.Stinker;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEffects;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
@@ -47,12 +48,14 @@ public class TDUCommonEventHandler {
         public static void registerSpawnPlacements(SpawnPlacementRegisterEvent event) {
             SpawnPlacements.register(TDUEntityTypes.Turret.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
             SpawnPlacements.register(TDUEntityTypes.Angerer.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
+            SpawnPlacements.register(TDUEntityTypes.Stinker.get(), SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PathfinderMob::checkMobSpawnRules);
         }
 
         @SubscribeEvent
         public static void createAttributes(EntityAttributeCreationEvent event) {
             event.put(TDUEntityTypes.Turret.get(), Turret.createAttributes().build());
             event.put(TDUEntityTypes.Angerer.get(), Angerer.createAttributes().build());
+            event.put(TDUEntityTypes.Stinker.get(), Stinker.createAttributes().build());
         }
     }
 

@@ -4,11 +4,13 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.AngererForcefieldModel;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.AngererModel;
+import com.yellowbrossproductions.towerdefenseunits.client.model.units.StinkerModel;
 import com.yellowbrossproductions.towerdefenseunits.client.model.units.TurretModel;
 import com.yellowbrossproductions.towerdefenseunits.client.render.TDUShaders;
 import com.yellowbrossproductions.towerdefenseunits.client.render.projectile.UnitArrowRenderer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.layer.SpicyLayer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.units.AngererRenderer;
+import com.yellowbrossproductions.towerdefenseunits.client.render.units.StinkerRenderer;
 import com.yellowbrossproductions.towerdefenseunits.client.render.units.TurretRenderer;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
 import net.minecraft.client.Minecraft;
@@ -40,6 +42,7 @@ public class TDUClientEventHandler {
             event.registerLayerDefinition(TurretModel.LAYER_LOCATION, TurretModel::createBodyLayer);
             event.registerLayerDefinition(AngererModel.LAYER_LOCATION, AngererModel::createBodyLayer);
             event.registerLayerDefinition(AngererForcefieldModel.LAYER_LOCATION, AngererForcefieldModel::createBodyLayer);
+            event.registerLayerDefinition(StinkerModel.LAYER_LOCATION, StinkerModel::createBodyLayer);
         }
 
         @SubscribeEvent
@@ -47,6 +50,7 @@ public class TDUClientEventHandler {
             // Units
             event.registerEntityRenderer(TDUEntityTypes.Turret.get(), TurretRenderer::new);
             event.registerEntityRenderer(TDUEntityTypes.Angerer.get(), AngererRenderer::new);
+            event.registerEntityRenderer(TDUEntityTypes.Stinker.get(), StinkerRenderer::new);
 
             // Projectiles
             event.registerEntityRenderer(TDUEntityTypes.UnitArrow.get(), UnitArrowRenderer::new);

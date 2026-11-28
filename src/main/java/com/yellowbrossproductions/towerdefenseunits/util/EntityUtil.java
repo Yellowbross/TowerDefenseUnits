@@ -36,6 +36,6 @@ public class EntityUtil {
     }
 
     public static boolean doesMobHaveIgnoredTarget(Mob attacker) {
-        return attacker.getTarget() != null && attacker.getTarget().getType().is(TowerDefenseUnits.IGNORED_TARGETS);
+        return attacker.getTarget() != null && attacker.getTarget().isAlive() && attacker.getTarget().getType().is(TowerDefenseUnits.IGNORED_TARGETS);
     }
 }

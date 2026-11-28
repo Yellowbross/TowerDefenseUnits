@@ -14,6 +14,7 @@
   "item.towerdefenseunits.slowdown": "Slowdown",
   "item.towerdefenseunits.mend": "Mend",
   "item.towerdefenseunits.catcher": "Catcher",
+  "item.towerdefenseunits.stinker": "Stinker",
 
   "block.towerdefenseunits.unit_station": "Unit Station",
 
@@ -29,6 +30,7 @@
   "entity.towerdefenseunits.slowdown": "Slowdown",
   "entity.towerdefenseunits.mend": "Mend",
   "entity.towerdefenseunits.catcher": "Catcher",
+  "entity.towerdefenseunits.stinker": "Stinker",
 
   "entity.towerdefenseunits.reinforced_skeleton": "Reinforced Skeleton",
   "entity.towerdefenseunits.reinforced_skelemage": "Reinforced Skele-Mage",
@@ -100,6 +102,9 @@
 
   "tooltip.towerdefenseunits.catcher_hint": "§7Catches and incinerates small mobs",
   "tooltip.towerdefenseunits.catcher_ultimate_hint": "§eUltimate: Sucks up and devours all the smaller mobs in a huge radius",
+
+  "tooltip.towerdefenseunits.stinker_hint": "§7Whittles enemies down with its poisonous smell",
+  "tooltip.towerdefenseunits.stinker_ultimate_hint": "§eUltimate: Blows a giant bubble that bursts, permanently covering mobs in acid",
 
   "subtitles.huge_explosion": "Huge explosion",
   "subtitles.chilled": "Mob chilled",

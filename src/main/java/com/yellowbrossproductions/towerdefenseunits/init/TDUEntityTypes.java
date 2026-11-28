@@ -3,6 +3,7 @@ package com.yellowbrossproductions.towerdefenseunits.init;
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
 import com.yellowbrossproductions.towerdefenseunits.entities.projectiles.UnitArrow;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
+import com.yellowbrossproductions.towerdefenseunits.entities.units.Stinker;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -24,6 +25,11 @@ public class TDUEntityTypes {
             () -> EntityType.Builder.of(Angerer::new, MobCategory.MISC)
                     .sized(0.6f, 1.5f)
                     .build(new ResourceLocation(TowerDefenseUnits.MOD_ID, "angerer").toString()));
+
+    public static final RegistryObject<EntityType<Stinker>> Stinker = ENTITY_TYPES.register("stinker",
+            () -> EntityType.Builder.of(Stinker::new, MobCategory.MISC)
+                    .sized(0.6f, 1.5f)
+                    .build(new ResourceLocation(TowerDefenseUnits.MOD_ID, "stinker").toString()));
 
     // Projectiles
     public static final RegistryObject<EntityType<UnitArrow>> UnitArrow = ENTITY_TYPES.register("unit_arrow", () -> EntityType.Builder.<UnitArrow>of(UnitArrow::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20).build(new ResourceLocation(TowerDefenseUnits.MOD_ID, "unit_arrow").toString()));

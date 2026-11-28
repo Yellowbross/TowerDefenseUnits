@@ -1,0 +1,102 @@
+package com.yellowbrossproductions.towerdefenseunits.entities.units;
+
+import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
+import com.yellowbrossproductions.towerdefenseunits.init.TDUItemsAndBlocks;
+import com.yellowbrossproductions.towerdefenseunits.util.EntityUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+public class Stinker extends AbstractUnit {
+
+    public Stinker(EntityType<? extends AbstractGolem> pEntityType, Level pLevel) {
+        super(pEntityType, pLevel);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return PathfinderMob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.0F)
+                .add(Attributes.MAX_HEALTH, 10.0D)
+                .add(Attributes.ATTACK_DAMAGE, 0.0D)
+                .add(Attributes.FOLLOW_RANGE, 20.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D);
+    }
+
+    @Override
+    public ItemStack getDropItem() {
+        return TDUItemsAndBlocks.STINKER.get().getDefaultInstance();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        double size = 8.0d;
+        List<Entity> list = this.level().getEntities(this, new AABB(
+                this.getX() - size, this.getY() - size, this.getZ() - size,
+                this.getX() + size, this.getY() + size, this.getZ() + size), Entity::isAlive);
+
+        for (Entity entity : list) {
+            if (entity instanceof LivingEntity living && entity instanceof Enemy && EntityUtil.isThatMobAnEnemy(living, this)) {
+                MobEffectInstance poison = new MobEffectInstance(MobEffects.POISON);
+                if (living.canBeAffected(poison) && living.getHealth() > 1.0F && this.random.nextInt(12) == 0) {
+                    living.hurt(this.damageSources().magic(), 0.25f);
+                    living.invulnerableTime = 0;
+                }
+            }
+        }
+    }
+
+    public static void information(List<Component> tooltip, boolean cutTheCrap) {
+        tooltip.add(Component.translatable("tooltip.towerdefenseunits.stinker_hint"));
+        if (!cutTheCrap) tooltip.add(Component.translatable("tooltip.towerdefenseunits.stinker_ultimate_hint"));
+    }
+
+    @Override
+    protected @Nullable SoundEvent getHurtSound(DamageSource pDamageSource) {
+        return SoundEvents.MUD_HIT;
+    }
+
+    @Override
+    protected @Nullable SoundEvent getDeathSound() {
+        return SoundEvents.MUD_HIT;
+    }
+
+    @Override
+    public void die(DamageSource pDamageSource) {
+        this.level().levelEvent(2001, this.blockPosition(), Block.getId(Blocks.SLIME_BLOCK.defaultBlockState()));
+        this.level().levelEvent(2001, this.blockPosition(), Block.getId(Blocks.BROWN_MUSHROOM.defaultBlockState()));
+        this.level().levelEvent(2001, this.blockPosition().above(), Block.getId(Blocks.MUD.defaultBlockState()));
+        if (!this.level().isClientSide) {
+            this.remove(RemovalReason.KILLED);
+        }
+        super.die(pDamageSource);
+    }
+}

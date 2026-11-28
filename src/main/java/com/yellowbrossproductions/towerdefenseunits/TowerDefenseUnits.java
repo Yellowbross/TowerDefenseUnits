@@ -37,6 +37,7 @@ public class TowerDefenseUnits {
                 output.accept(TDUItemsAndBlocks.UNIT_STATION_ITEM.get());
                 output.accept(TDUItemsAndBlocks.TURRET.get());
                 output.accept(TDUItemsAndBlocks.ANGERER.get());
+                output.accept(TDUItemsAndBlocks.STINKER.get());
             })
             .build());
 

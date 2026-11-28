@@ -3,6 +3,7 @@ package com.yellowbrossproductions.towerdefenseunits.item;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
+import com.yellowbrossproductions.towerdefenseunits.entities.units.Stinker;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
 import com.yellowbrossproductions.towerdefenseunits.init.TDUEntityTypes;
 import net.minecraft.client.Minecraft;
@@ -63,6 +64,7 @@ public class UnitItemBase extends Item {
         switch (this.name) {
             case "turret" -> Turret.information(tooltip, cutTheCrap);
             case "angerer" -> Angerer.information(tooltip, cutTheCrap);
+            case "stinker" -> Stinker.information(tooltip, cutTheCrap);
         }
     }
 
@@ -138,6 +140,10 @@ public class UnitItemBase extends Item {
             case "angerer" -> {
                 entity = TDUEntityTypes.Angerer.get().create(level);
                 player.playSound(SoundEvents.STONE_PLACE, 1.0F, 1.0F);
+            }
+            case "stinker" -> {
+                entity = TDUEntityTypes.Stinker.get().create(level);
+                player.playSound(SoundEvents.MUD_PLACE, 1.0F, 0.7F);
             }
         }
         if (entity != null) {
