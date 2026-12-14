@@ -3,6 +3,7 @@ package com.yellowbrossproductions.towerdefenseunits.event;
 import com.yellowbrossproductions.towerdefenseunits.TowerDefenseUnits;
 import com.yellowbrossproductions.towerdefenseunits.config.TowerDefenseConfig;
 import com.yellowbrossproductions.towerdefenseunits.entities.AbstractUnit;
+import com.yellowbrossproductions.towerdefenseunits.entities.goals.WardenSmellTheWorstThingItHasEverSmelledInItsLifeGoal;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Angerer;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Stinker;
 import com.yellowbrossproductions.towerdefenseunits.entities.units.Turret;
@@ -21,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -76,6 +78,7 @@ public class TDUCommonEventHandler {
                 enemy.targetSelector.addGoal(0, new NearestAttackableTargetGoal<>(enemy, Angerer.class, true, false));
             }
         }
+        if (entity instanceof Warden warden) warden.goalSelector.addGoal(0, new WardenSmellTheWorstThingItHasEverSmelledInItsLifeGoal(warden));
     }
 
     @SubscribeEvent
